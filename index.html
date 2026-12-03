@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payton Macro Terminal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a research desk's own terminal, shown to visitors, calm and exact
+   IDEA a market terminal's screen of panels, each one a feed the desk watches
+   PICTURE a ruled grid of indicator panels grouped by theme, with source and refresh time
+   COLOUR white ground, black ink and rules, one mid grey; night is the inverse
+   TYPE Playfair Display headings + Inter text
+   LAYOUT title across the top, panel grid full width beneath; sections as ruled bands; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0c0c);--ink:light-dark(#0c0c0c,#f2f2f2);--mute:light-dark(#5c5c5c,#a8a8a8);--rule:light-dark(#d4d4d4,#333333);--soft:light-dark(#f4f4f4,#161616)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(5vw,16px)}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:12px}
+p{margin:0 0 14px;max-width:68ch}
+header{border-bottom:2px solid var(--ink);padding:24px 0 16px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 28px}
+.who{font-family:"Playfair Display",Georgia,serif;font-size:20px;font-weight:600}
+.status{font-size:14px;color:var(--mute)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-right:6px;vertical-align:1px}
+.lead{padding:32px 0 22px}
+.lead p{font-size:18px;color:var(--mute);margin-top:12px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:16px;margin:4px 0 26px}
+.figs div{border-top:1px solid var(--ink);padding-top:8px}
+.big{font-family:"Playfair Display",Georgia,serif;font-size:clamp(30px,4vw,42px);font-weight:600;line-height:1}
+.figs small{display:block;color:var(--mute);font-size:14px;margin-top:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));border-top:1px solid var(--ink);border-left:1px solid var(--ink)}
+.panel{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.panel h3{font-size:21px}
+.panel ul{margin:0;padding:0;list-style:none;font-size:15px}
+.panel li{padding:5px 0;border-top:1px solid var(--rule);display:flex;justify-content:space-between;gap:12px}
+.panel li:first-child{border-top:0}
+.panel li span:last-child{color:var(--mute);font-size:13px;white-space:nowrap;padding-top:2px}
+.foot{margin-top:auto;font-size:13px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+section{padding:clamp(34px,5vw,60px) 0;border-bottom:1px solid var(--rule)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0;border:1px solid var(--ink)}
+.step{padding:16px;border-right:1px solid var(--ink)}
+.step:last-child{border-right:0}
+.step b{display:block;font-family:"Playfair Display",Georgia,serif;font-size:20px;font-weight:600;margin-bottom:6px}
+.step span{font-size:15px;color:var(--mute)}
+.sectors{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px 28px;margin-top:8px}
+.sector{border-top:1px solid var(--ink);padding-top:8px}
+.sector b{display:block;font-weight:600}
+.sector span{font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px 56px}
+ul.plain{padding-left:20px;margin:0}
+ul.plain li{margin:6px 0;max-width:62ch}
+.live{padding:6px 0 30px}
+.livehead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 20px;margin-bottom:12px}
+.upd{font-size:14px;color:var(--mute)}
+.charts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));border-top:1px solid var(--ink);border-left:1px solid var(--ink)}
+.chart{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:12px 14px 10px}
+.chart .g{font-size:13px;color:var(--mute)}
+.chart h3{font-size:19px;margin:2px 0 6px}
+.vals{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-bottom:4px}
+.vals b{font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:14px;height:0;border-top:2px solid var(--ink);vertical-align:4px;margin-right:6px}
+.sw.d{border-top:2px dashed var(--ink)}
+.fig{position:relative;height:150px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:12px Inter,system-ui,sans-serif;fill:var(--mute)}
+.chart .note{margin-top:6px}
+.empty{padding:20px;border:1px solid var(--ink);color:var(--mute)}
+footer{padding:32px 0 52px;color:var(--mute);font-size:14px}
+footer p{max-width:90ch}
+@media(max-width:760px){.step{border-right:0;border-bottom:1px solid var(--ink)}.step:last-child{border-bottom:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="who">Payton Macro Terminal</div>
+    <div class="status"><span class="dot" aria-hidden="true"></span>Built and run by Payton H. Jim On, Boston University economics</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="lead">
+    <h1>The macro dashboard I use to run my own portfolio</h1>
+    <p>I built this terminal to follow the forces that move markets: central bank liquidity, rates, inflation, credit, positioning and how money rotates across industries. The full terminal refreshes through the day, with a live sample charted below. I use it to decide and execute every position in my personal discretionary macro portfolio.</p>
+  </div>
+
+  <div class="figs" id="figs"></div>
+
+  <div class="live">
+    <div class="livehead">
+      <h2 style="margin:0">Live data feed</h2>
+      <div class="upd" id="upd">Loading the latest data</div>
+    </div>
+    <p class="note" style="margin:0 0 14px">A small public sample of what the terminal pulls, refreshed automatically every six hours. Levels only; my readings and signals stay private.</p>
+    <div class="charts" id="charts"></div>
+  </div>
+
+  <h2>What I track</h2>
+  <p class="note" style="margin:-4px 0 14px">Panels shown without live readings or signals. Source and refresh rate on the right.</p>
+  <div class="grid" id="grid"></div>
+
+  <section>
+    <h2>How I use it</h2>
+    <p>The terminal does not trade. It frames the questions, and I make the calls.</p>
+    <div class="steps" id="steps"></div>
+  </section>
+
+  <section>
+    <h2>Industry coverage</h2>
+    <p>Every sector is broken into the industries that actually move together, each with its key companies, news and fair value models.</p>
+    <div class="sectors" id="sectors"></div>
+  </section>
+
+  <section>
+    <div class="two">
+      <div>
+        <h2>Built to be tested</h2>
+        <p>Every model on the terminal is judged before it is trusted. I write the rules of a test down before seeing its result, run it once, and label the model on the page as a tested signal, weak, or no edge.</p>
+        <p>Models that fail stay on the page with their verdict instead of being hidden, so I never lean on a signal that has not earned it.</p>
+      </div>
+      <div>
+        <h3 style="font-size:22px;margin-bottom:10px">Under the hood</h3>
+        <ul class="plain">
+          <li>Runs on its own cloud server, refreshing hourly and on scheduled jobs each morning</li>
+          <li>20+ free public sources, including FRED, the SEC, the U.S. Treasury, CFTC, BIS, OECD and the EIA</li>
+          <li>Historical industry data back to 1926 for long-run comparisons</li>
+          <li>Bear, base and bull DCF fair values for over 200 companies</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Contact: paytonjimon@gmail.com</p>
+    <p>For information only. Nothing on this page is investment advice or an offer of any security or service. Live readings, signals and model settings are kept private.</p>
+  </div>
+</footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const figs=[["53","industries in 11 sectors"],["267","companies covered"],["20+","public data sources"],["6","central banks watched"]];
+document.getElementById("figs").innerHTML=figs.map(f=>`<div><span class="big">${esc(f[0])}</span><small>${esc(f[1])}</small></div>`).join("");
+
+const panels=[
+["Liquidity",[["Fed balance sheet","FRED, weekly"],["Treasury cash account","Treasury, daily"],["Reverse repo","FRED, daily"],["Net liquidity vs. S&P 500","Derived"]]],
+["Rates and policy",[["Policy rate vs. 2-year yield","6 central banks"],["Treasury curve","FRED, daily"],["Treasury auctions","Treasury, per auction"],["Fed statements and speeches","Federal Reserve"]]],
+["Inflation",[["CPI and core PCE","BLS, BEA, monthly"],["Breakeven inflation","FRED, daily"],["5-year, 5-year forward","FRED, daily"],["Prediction market odds","Kalshi, Polymarket"]]],
+["Growth",[["GDP nowcasts","Atlanta Fed, St. Louis Fed"],["Jobless claims and unemployment","DOL, BLS"],["Industrial production","FRED, monthly"],["Leading indicators, 16 countries","OECD, monthly"]]],
+["Credit",[["Corporate credit spreads","FRED, daily"],["Emerging market spreads","FRED, daily"],["Financial conditions","Chicago Fed, weekly"],["Stress index","St. Louis Fed, weekly"]]],
+["Positioning and sentiment",[["Futures positioning","CFTC, weekly"],["Investor sentiment","AAII, weekly"],["Put / call ratio","Cboe, daily"],["Margin debt","Federal Reserve, quarterly"]]],
+["Currencies",[["Rate gaps and forwards","BIS, daily"],["Carry across currencies","Derived"],["Value vs. 10-year average","BIS, monthly"],["U.S. dollar","Market prices, hourly"]]],
+["Commodities and energy",[["Oil, gas and inventories","EIA, weekly"],["Gold, silver, copper","Market prices, hourly"],["Commodity news","News feeds"],["Energy policy","News feeds"]]],
+["Global curves",[["Germany","Bundesbank"],["United Kingdom","Bank of England"],["Japan","Ministry of Finance"],["Canada and Australia","BoC, RBA"]]]];
+document.getElementById("grid").innerHTML=panels.map(p=>`<div class="panel"><h3>${esc(p[0])}</h3><ul>${p[1].map(i=>`<li><span>${esc(i[0])}</span><span>${esc(i[1])}</span></li>`).join("")}</ul></div>`).join("");
+
+const steps=[["Read the backdrop","Is liquidity growing or shrinking, and is the Fed easing or tightening?"],["Compare views","What are markets already pricing, and where do I disagree?"],["Find the flows","Which industries have macro tailwinds, and which face headwinds?"],["Act","I size and execute each position myself, then keep watching the panels."]];
+document.getElementById("steps").innerHTML=steps.map(s=>`<div class="step"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join("");
+
+const sectors=[["Technology","Hardware and networking, AI data center infrastructure"],["Industrials","Machinery, automation and robotics"],["Energy","Producers, oilfield services, pipelines, natural gas"],["Health care","Medical devices and more"],["Consumer discretionary","Autos, travel and leisure"],["Communication","Entertainment and streaming"],["Real estate","REITs by property type"],["Financials","Banks, insurers, asset managers"],["Materials","Metals, chemicals and more"],["Consumer staples","Food, beverages and household goods"],["Utilities","Electric and gas utilities"]];
+document.getElementById("sectors").innerHTML=sectors.map(s=>`<div class="sector"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join("");
+const fmt=(v,u)=>{const n=Math.abs(v)>=1000?v.toLocaleString("en-US",{maximumFractionDigits:0}):v.toFixed(Math.abs(v)<10?2:1);return u==="$T"?"$"+n+"T":u==="%"?n+"%":n};
+const mon=d=>{const [y,m]=d.split("-");return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m-1]+" "+y.slice(2)};
+const drawers=[];
+function chartHTML(c,i){
+  const vals=c.series.map((s,j)=>{const p=s.points[s.points.length-1];return p?`<span><span class="sw${j?" d":""}"></span>${esc(s.name)} <b>${esc(fmt(p[1],c.unit))}</b></span>`:""}).join("");
+  return `<div class="chart"><div class="g">${esc(c.group)}</div><h3>${esc(c.title)}</h3><div class="vals">${vals}</div><div class="fig"><svg id="s${i}" role="img" aria-label="${esc(c.title)} chart"></svg></div><div class="note">${esc(c.note)}</div></div>`;
+}
+function drawChart(svg,c){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const L=8,R=8,T=8,B=20,iw=W-L-R,ih=H-T-B;
+  const all=c.series.flatMap(s=>s.points.map(p=>Date.parse(p[0])));
+  const t0=Math.min(...all),t1=Math.max(...all);
+  const X=t=>L+(t-t0)/(t1-t0||1)*iw;
+  let out="";
+  const gl=[0,.5,1].map(f=>`<line x1="${L}" x2="${W-R}" y1="${T+ih*f}" y2="${T+ih*f}" stroke="var(--rule)" stroke-width="1"/>`).join("");
+  out+=gl;
+  let ylo=Infinity,yhi=-Infinity;
+  if(!c.scaleEach){for(const s of c.series)for(const p of s.points){ylo=Math.min(ylo,p[1]);yhi=Math.max(yhi,p[1])}}
+  c.series.forEach((s,j)=>{
+    let lo=ylo,hi=yhi;
+    if(c.scaleEach){lo=Math.min(...s.points.map(p=>p[1]));hi=Math.max(...s.points.map(p=>p[1]))}
+    const pad=(hi-lo)*0.08||1;lo-=pad;hi+=pad;
+    const Y=v=>T+(1-(v-lo)/(hi-lo))*ih;
+    const d=s.points.map((p,k)=>`${k?"L":"M"}${X(Date.parse(p[0])).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");
+    out+=`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="${j?1.5:2}" ${j?'stroke-dasharray="5 4"':""} stroke-linejoin="round"/>`;
+  });
+  if(!c.scaleEach&&isFinite(ylo)&&ylo<0&&yhi>0){
+    const pad=(yhi-ylo)*0.08,lo=ylo-pad,hi=yhi+pad,y0=T+(1-(0-lo)/(hi-lo))*ih;
+    out+=`<line x1="${L}" x2="${W-R}" y1="${y0}" y2="${y0}" stroke="var(--mute)" stroke-width="1"/>`;
+  }
+  const d0=new Date(t0).toISOString().slice(0,10),d1=new Date(t1).toISOString().slice(0,10);
+  out+=`<text x="${L}" y="${H-4}">${esc(mon(d0))}</text><text x="${W-R}" y="${H-4}" text-anchor="end">${esc(mon(d1))}</text>`;
+  svg.innerHTML=out;
+}
+fetch("data/macro.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(data=>{
+  const charts=(data.charts||[]).filter(c=>c.series.some(s=>s.points.length>1));
+  document.getElementById("charts").innerHTML=charts.map(chartHTML).join("");
+  const u=new Date(data.updated.replace("Z",":00Z"));
+  document.getElementById("upd").textContent="Updated "+u.toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"})+". Source: "+data.source;
+  charts.forEach((c,i)=>{const s=document.getElementById("s"+i);const f=()=>drawChart(s,c);drawers.push(f);f()});
+  const ro=new ResizeObserver(()=>drawers.forEach(f=>f()));ro.observe(document.getElementById("charts"));
+}).catch(()=>{
+  document.getElementById("upd").textContent="";
+  document.getElementById("charts").outerHTML='<div class="empty">The live feed is refreshing. Check back in a few minutes.</div>';
+});
+}
+</script>
+</body>
+</html>
